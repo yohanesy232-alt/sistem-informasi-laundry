@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__.'/../config/koneksi.php';require_once __DIR__.'/../includes/functions.php';require_admin();
+$bulan=$_GET['bulan']??date('Y-m');if(!preg_match('/^\d{4}-\d{2}$/',$bulan))$bulan=date('Y-m');$like='%'.$bulan.'%';
+$s=mysqli_prepare($conn,"SELECT COALESCE(SUM(total),0) pendapatan,COUNT(*) jumlah FROM transaksi WHERE DATE_FORMAT(tgl_masuk,'%Y-%m')=? AND status='diambil'");mysqli_stmt_bind_param($s,'s',$bulan);mysqli_stmt_execute($s);$summary=mysqli_fetch_assoc(mysqli_stmt_get_result($s));
+$s=mysqli_prepare($conn,"SELECT DATE_FORMAT(tgl_masuk,'%Y-%m') bulan, SUM(total) pendapatan FROM transaksi WHERE status='diambil' GROUP BY DATE_FORMAT(tgl_masuk,'%Y-%m') ORDER BY bulan DESC");mysqli_stmt_execute($s);$rows=mysqli_stmt_get_result($s);
+$pageTitle='Laporan Pendapatan';require __DIR__.'/../includes/header.php';?>
+<h2>Laporan Pendapatan</h2><div class="card p-3 mb-3"><form class="row g-2 align-items-end"><div class="col-auto"><label class="form-label">Pilih bulan</label><input class="form-control" type="month" name="bulan" value="<?=e($bulan)?>"></div><div class="col-auto"><button class="btn btn-primary">Tampilkan</button></div></form><hr><div class="row"><div class="col-md-6"><div class="text-secondary">Pendapatan bulan <?=e($bulan)?></div><div class="stat">Rp <?=number_format($summary['pendapatan'],0,',','.')?></div></div><div class="col-md-6"><div class="text-secondary">Transaksi diambil</div><div class="stat"><?=(int)$summary['jumlah']?></div></div></div></div>
+<div class="card p-3"><h5>Rekap seluruh bulan</h5><div class="table-responsive"><table class="table"><thead><tr><th>Bulan</th><th>Pendapatan</th></tr></thead><tbody><?php while($r=mysqli_fetch_assoc($rows)):?><tr><td><?=e($r['bulan'])?></td><td>Rp <?=number_format($r['pendapatan'],0,',','.')?></td></tr><?php endwhile;?></tbody></table></div></div>
+<?php require __DIR__.'/../includes/footer.php';?>
