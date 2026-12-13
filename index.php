@@ -1,0 +1,8 @@
+<?php
+require_once __DIR__.'/config/koneksi.php';require_once __DIR__.'/includes/functions.php';
+if(!empty($_SESSION['user']))redirect($_SESSION['user']['level']==='admin'?'/laundry/admin/index.php':'/laundry/pelanggan/index.php');
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){$u=trim($_POST['username']??'');$p=$_POST['password']??'';$st=mysqli_prepare($conn,"SELECT id,username,password,nama,level FROM users WHERE username=? LIMIT 1");mysqli_stmt_bind_param($st,'s',$u);mysqli_stmt_execute($st);$user=mysqli_fetch_assoc(mysqli_stmt_get_result($st));mysqli_stmt_close($st);if($user&&password_verify($p,$user['password'])){session_regenerate_id(true);unset($user['password']);$_SESSION['user']=$user;redirect($user['level']==='admin'?'/laundry/admin/index.php':'/laundry/pelanggan/index.php');}else $error='Username atau password salah.';}
+$pageTitle='Login';require __DIR__.'/includes/header.php';?>
+<div class="row justify-content-center"><div class="col-md-5 col-lg-4"><div class="card p-4"><h3>Masuk</h3><p class="text-secondary">Sistem Informasi Laundry Kiloan</p><?php if($error):?><div class="alert alert-danger"><?=e($error)?></div><?php endif;?><form method="post"><label class="form-label">Username</label><input class="form-control mb-3" name="username" required><label class="form-label">Password</label><input class="form-control mb-3" type="password" name="password" required><button class="btn btn-primary w-100">Login</button></form></div></div></div>
+<?php require __DIR__.'/includes/footer.php';?>
